@@ -59,7 +59,7 @@ def setAC(ids, temperature, power, mode=ACMode.AUTO, fan_speed=ACFanSpeed.AUTO):
     for id in ids: 
         print(f"{id["deviceName"]}: {temperature}°C, {mode.name}, fan={fan_speed.name}, {power}")         
         if not debug and db:
-            print(debug)
+            print("Executing command...")
             #res = requests.post(f"{devices_url}/{id['deviceId']}/commands", headers=apiHeader, json=payload)
             #print(res.json())
 
