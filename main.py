@@ -6,8 +6,29 @@ import hmac
 import base64
 import uuid
 import requests
+import tempfile
 from enum import IntEnum
-import firestore
+from cocoro import Cocoro
+
+with tempfile.NamedTemporaryFile(mode="w", suffix=".yml", delete=False) as tmp:
+    tmp.write("{}\n")
+    tmp_path = tmp.name
+
+try:
+    c = Cocoro(
+        appSecret=os.environ.get("COCORO_APP_SECRET"),
+        terminalAppIdKey=os.environ.get("COCORO_TERMINAL_APP_ID_KEY"),
+        config_file=tmp_path, log_level='debug'
+    )
+finally:
+    os.remove(tmp_path)
+
+y = c.get_cookies()
+x = c.get_box()
+i = c.devince_info()
+echonet_data = c.get_info("full")
+print(echonet_data)
+#c.device_control('switch', 'off')
 
 class ACMode(IntEnum):
     AUTO = 1
@@ -21,6 +42,7 @@ class ACFanSpeed(IntEnum):
     LOW = 2
     MEDIUM = 3
     HIGH = 4
+
 
 threshold_temperature = 20
 threshold_humidity = 70
@@ -76,10 +98,6 @@ hub2ac = dict(map(
     ),
     hubs
 ))
-
-db = firestore.get_firestore_client()
-if db:
-    STATE_DOC = db.collection("smart_home").document("tatami_ac_state")
 
 for device in devices:
     hub_id = device["deviceId"]
