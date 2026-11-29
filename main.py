@@ -1,3 +1,4 @@
+import asyncio
 import sys
 import os
 import time
@@ -7,7 +8,7 @@ import base64
 import uuid
 import requests
 from enum import IntEnum
-import firestore
+import kitchen
 
 class ACMode(IntEnum):
     AUTO = 1
@@ -21,6 +22,7 @@ class ACFanSpeed(IntEnum):
     LOW = 2
     MEDIUM = 3
     HIGH = 4
+
 
 threshold_temperature = 20
 threshold_humidity = 70
@@ -59,7 +61,7 @@ def setAC(ids, temperature, power, mode=ACMode.AUTO, fan_speed=ACFanSpeed.AUTO):
     for id in ids: 
         print(f"{id["deviceName"]}: {temperature}°C, {mode.name}, fan={fan_speed.name}, {power}")         
         if not debug and db:
-            print(debug)
+            print("Executing command...")
             #res = requests.post(f"{devices_url}/{id['deviceId']}/commands", headers=apiHeader, json=payload)
             #print(res.json())
 
@@ -77,20 +79,19 @@ hub2ac = dict(map(
     hubs
 ))
 
-db = firestore.get_firestore_client()
-if db:
-    STATE_DOC = db.collection("smart_home").document("tatami_ac_state")
+if __name__ == "__main__":
+    kitchen.main(threshold_temperature, threshold_humidity)
 
-for device in devices:
-    hub_id = device["deviceId"]
-    hub_name = device["deviceName"]
-    ac = hub2ac[hub_name]
-    print(hub_name)
-    data = requests.get(f"{devices_url}/{hub_id}/status", headers=apiHeader)
-    status_body = data.json().get('body', {})
-    print(status_body)
-    if (status_body):
-        setAC(ac, threshold_temperature,
-            "on" if status_body.get('humidity') > threshold_humidity else "off",
-            ACMode.HEAT if status_body.get('temperature') < threshold_temperature else ACMode.DRY)
-    print()
+    for device in devices:
+        hub_id = device["deviceId"]
+        hub_name = device["deviceName"]
+        ac = hub2ac[hub_name]
+        print(hub_name)
+        data = requests.get(f"{devices_url}/{hub_id}/status", headers=apiHeader)
+        status_body = data.json().get('body', {})
+        print(status_body)
+        if (status_body):
+            setAC(ac, threshold_temperature,
+                "on" if status_body.get('humidity') > threshold_humidity else "off",
+                ACMode.HEAT if status_body.get('temperature') < threshold_temperature else ACMode.DRY)
+        print()
