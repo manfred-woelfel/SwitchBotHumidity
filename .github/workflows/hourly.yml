@@ -1,8 +1,9 @@
 name: Hourly SwitchBot Trigger
 
 on:
-  schedule:
-    - cron: '43 * * * *'
+  push:
+    branches:
+      - main
   workflow_dispatch:
 
 jobs:
