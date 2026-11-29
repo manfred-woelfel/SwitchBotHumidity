@@ -1,3 +1,4 @@
+import asyncio
 import sys
 import os
 import time
@@ -6,29 +7,8 @@ import hmac
 import base64
 import uuid
 import requests
-import tempfile
 from enum import IntEnum
-from cocoro import Cocoro
-
-with tempfile.NamedTemporaryFile(mode="w", suffix=".yml", delete=False) as tmp:
-    tmp.write("{}\n")
-    tmp_path = tmp.name
-
-try:
-    c = Cocoro(
-        appSecret=os.environ.get("COCORO_APP_SECRET"),
-        terminalAppIdKey=os.environ.get("COCORO_TERMINAL_APP_ID_KEY"),
-        config_file=tmp_path, log_level='debug'
-    )
-finally:
-    os.remove(tmp_path)
-
-y = c.get_cookies()
-x = c.get_box()
-i = c.devince_info()
-echonet_data = c.get_info("full")
-print(echonet_data)
-#c.device_control('switch', 'off')
+from kitchen import getDevice
 
 class ACMode(IntEnum):
     AUTO = 1
@@ -43,7 +23,10 @@ class ACFanSpeed(IntEnum):
     MEDIUM = 3
     HIGH = 4
 
-
+air = asyncio.run(getDevice())
+air.dump_all_properties()
+humidity = int(air.get_property_status('BA').valueRange['code'])
+temperature = air.get_room_temperature()
 threshold_temperature = 20
 threshold_humidity = 70
 
