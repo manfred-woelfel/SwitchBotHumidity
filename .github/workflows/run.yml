@@ -1,4 +1,4 @@
-name: Hourly SwitchBot Trigger
+name: SwitchBot Trigger
 
 on:
   push:
@@ -28,5 +28,8 @@ jobs:
           SWITCHBOT_SECRET: ${{ secrets.SWITCHBOT_SECRET }}
           COCORO_APP_SECRET: ${{ secrets.COCORO_APP_SECRET }}
           COCORO_TERMINAL_APP_ID_KEY: ${{ secrets.COCORO_TERMINAL_APP_ID_KEY }}
+          THRESHOLD_TEMPERATURE: ${{ vars.THRESHOLD_TEMPERATURE }}
+          THRESHOLD_HUMIDITY: ${{ vars.THRESHOLD_HUMIDITY }}
+          EXECUTE: ${{ vars.EXECUTE }}
         run: python main.py
 
