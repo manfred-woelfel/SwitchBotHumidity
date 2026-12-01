@@ -23,19 +23,18 @@ class ACFanSpeed(IntEnum):
     HIGH = 4
 
 
-threshold_temperature = 20
-threshold_humidity = 70
+threshold_temperature = int(os.environ["THRESHOLD_TEMPERATURE"].strip())
+threshold_humidity = int(os.environ["THRESHOLD_HUMIDITY"].strip())
 
 mon = getattr(sys, "monitoring", None)
-debug = mon and mon.get_tool(mon.DEBUGGER_ID)
 apiHeader = {}
 token = os.environ["SWITCHBOT_TOKEN"].strip()
 secret = os.environ["SWITCHBOT_SECRET"].strip()
+execute = os.environ["EXECUTE"] == 'True'
 nonce = uuid.uuid4()
 t = int(round(time.time() * 1000))
 string_to_sign = bytes('{}{}{}'.format(token, t, nonce), 'utf-8')
 secret = bytes(secret, 'utf-8')
-
 sign = base64.b64encode(hmac.new(secret, msg=string_to_sign, digestmod=hashlib.sha256).digest())
 
 apiHeader['Authorization']=token
@@ -59,26 +58,25 @@ def setAC(ids, temperature, power, mode=ACMode.AUTO, fan_speed=ACFanSpeed.AUTO):
       
     for id in ids: 
         print(f"{id["deviceName"]}: {temperature}°C, {mode.name}, fan={fan_speed.name}, {power}")         
-        if not debug:
+        if execute:
             print("Executing command...")
-            #res = requests.post(f"{devices_url}/{id['deviceId']}/commands", headers=apiHeader, json=payload)
-            #print(res.json())
-
-remotes = body.get("infraredRemoteList", [])
-aircons = list(filter(lambda r: "Air Conditioner" in r.get("remoteType", ""), remotes))
-devices = body.get("deviceList", [])
-hub_names = dict(map(lambda d: (d["deviceId"], d["deviceName"]), devices))
-# Filter to only physical Hubs, then map each Hub to its list of controlled remotes
-hubs = filter(lambda d: "Hub" in d.get("deviceType", ""), devices)
-hub2ac = dict(map(
-    lambda h: (
-        h["deviceName"],
-        list(filter(lambda r: r.get("hubDeviceId") == h["deviceId"], aircons))
-    ),
-    hubs
-))
+            res = requests.post(f"{devices_url}/{id['deviceId']}/commands", headers=apiHeader, json=payload)
+            print(res.json())
 
 if __name__ == "__main__":
+    remotes = body.get("infraredRemoteList", [])
+    aircons = list(filter(lambda r: "Air Conditioner" in r.get("remoteType", ""), remotes))
+    devices = body.get("deviceList", [])
+    hub_names = dict(map(lambda d: (d["deviceId"], d["deviceName"]), devices))
+    hubs = filter(lambda d: "Hub" in d.get("deviceType", ""), devices)
+    hub2ac = dict(map(
+        lambda h: (
+            h["deviceName"],
+            list(filter(lambda r: r.get("hubDeviceId") == h["deviceId"], aircons))
+        ),
+        hubs
+    ))
+
     kitchen.main(threshold_temperature, threshold_humidity)
 
     for device in devices:
