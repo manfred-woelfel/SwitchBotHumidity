@@ -1,3 +1,4 @@
+import asyncio
 import sys
 import os
 import time
@@ -77,7 +78,7 @@ if __name__ == "__main__":
         hubs
     ))
 
-    kitchen.main(threshold_temperature, threshold_humidity)
+    asyncio.run(kitchen.main(threshold_temperature, threshold_humidity))
 
     for device in devices:
         hub_id = device["deviceId"]
