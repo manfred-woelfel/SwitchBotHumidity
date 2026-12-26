@@ -30,6 +30,7 @@ jobs:
           COCORO_TERMINAL_APP_ID_KEY: ${{ secrets.COCORO_TERMINAL_APP_ID_KEY }}
           THRESHOLD_TEMPERATURE: ${{ vars.THRESHOLD_TEMPERATURE }}
           THRESHOLD_HUMIDITY: ${{ vars.THRESHOLD_HUMIDITY }}
+          FROST_TEMPERATURE: ${{ vars.FROST_TEMPERATURE }}
           EXECUTE: ${{ vars.EXECUTE }}
         run: python main.py
 
