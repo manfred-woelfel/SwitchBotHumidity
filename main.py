@@ -9,6 +9,7 @@ import uuid
 import requests
 from enum import IntEnum
 import kitchen
+import weather
 
 class ACMode(IntEnum):
     AUTO = 1
@@ -26,6 +27,8 @@ class ACFanSpeed(IntEnum):
 
 threshold_temperature = int(os.environ["THRESHOLD_TEMPERATURE"].strip())
 threshold_humidity = int(os.environ["THRESHOLD_HUMIDITY"].strip())
+frost_temperature = int(os.environ["FROST_TEMPERATURE"].strip())
+outside_temperature = weather.currentTemperature()
 
 mon = getattr(sys, "monitoring", None)
 apiHeader = {}
@@ -89,7 +92,12 @@ if __name__ == "__main__":
         status_body = data.json().get('body', {})
         print(status_body)
         if (status_body):
+            temperature = status_body.get('temperature')
+            humidity = status_body.get('humidity')
+            if temperature < 16:
+                threshold_temperature = 16
             setAC(ac, threshold_temperature,
-                "on" if status_body.get('humidity') > threshold_humidity else "off",
-                ACMode.HEAT if status_body.get('temperature') < threshold_temperature else ACMode.DRY)
+                "on" if humidity > threshold_humidity or temperature < frost_temperature and outside_temperature < 0
+                else "off",
+                ACMode.HEAT if temperature < threshold_temperature else ACMode.DRY)
         print()

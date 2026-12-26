@@ -23,7 +23,7 @@ async def main(threshold_temperature, threshold_humidity):
             humidity = int(aircon.get_property_status('BA').valueRange['code'])
             temperature = aircon.get_room_temperature()
             is_on = aircon.get_power_status()
-            print(f"{aircon.name}: Temperature is {temperature}°C, Humidity is {humidity}%, Power is {'ON' if is_on else 'OFF'}")
+            print(f"{aircon.name}: Temperature is {temperature}°C, Humidity is {humidity}%, Power is {is_on}")
             if humidity > threshold_humidity:
                 mode = ValueSingle.OPERATION_AUTO
                 aircon.queue_operation_mode_update(mode)
